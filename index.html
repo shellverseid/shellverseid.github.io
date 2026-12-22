@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShellVerseID — Bash · Python · Node.js</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e14;
+  --bg2:#0d1420;
+  --panel:#101a26;
+  --neon:#00ff9c;
+  --cyan:#38e1ff;
+  --purple:#b96bff;
+  --txt:#c9d6e3;
+  --dim:#5c7189;
+  --border:#1b2a3a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:'JetBrains Mono',ui-monospace,'Courier New',monospace;
+  line-height:1.6;
+  overflow-x:hidden;
+}
+::selection{background:var(--neon);color:#000}
+
+/* scanlines */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.12) 2px 4px);
+  opacity:.5;
+}
+/* glow orbs */
+.orb{position:fixed;border-radius:50%;filter:blur(120px);opacity:.16;pointer-events:none;z-index:0}
+.orb1{width:420px;height:420px;background:var(--neon);top:-120px;left:-120px}
+.orb2{width:380px;height:380px;background:var(--purple);bottom:-100px;right:-80px}
+.orb3{width:300px;height:300px;background:var(--cyan);top:40%;right:-150px}
+
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 20px}
+
+/* ===== NAV ===== */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(10,14,20,.85);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+.logo{font-weight:800;color:var(--neon);text-shadow:0 0 12px rgba(0,255,156,.55);font-size:1.05rem}
+.logo .p{color:var(--purple)}
+nav a{color:var(--dim);text-decoration:none;font-size:.85rem;margin-left:18px;transition:color .2s}
+nav a:hover{color:var(--neon)}
+
+/* ===== HERO ===== */
+header{padding:64px 0 40px}
+.prompt{color:var(--dim);font-size:.9rem;margin-bottom:14px}
+.prompt .u{color:var(--cyan)}
+.prompt .p{color:var(--purple)}
+h1{
+  font-size:clamp(2.4rem,8vw,4.6rem);font-weight:800;line-height:1.05;letter-spacing:-1px;
+  background:linear-gradient(92deg,var(--neon) 20%,var(--cyan) 55%,var(--purple) 90%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(0,255,156,.25));
+  animation:flicker 4s infinite;
+}
+@keyframes flicker{0%,94%,98%,100%{opacity:1}95%,97%{opacity:.55}}
+.tagline{margin-top:14px;font-size:clamp(.95rem,2.5vw,1.15rem);color:var(--txt)}
+.tagline .hl{color:var(--neon)}
+.cursor{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-0.15em;margin-left:4px;animation:blink 1s steps(1) infinite;box-shadow:0 0 12px rgba(0,255,156,.8)}
+@keyframes blink{50%{opacity:0}}
+
+/* buttons */
+.cta{margin-top:32px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{
+  display:inline-block;text-decoration:none;padding:12px 22px;border-radius:10px;
+  font-size:.9rem;font-weight:700;transition:transform .2s,box-shadow .2s;
+}
+.btn-primary{background:var(--neon);color:#04110b;box-shadow:0 0 22px rgba(0,255,156,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 34px rgba(0,255,156,.55)}
+.btn-ghost{border:1px solid var(--border);color:var(--cyan)}
+.btn-ghost:hover{border-color:var(--cyan);box-shadow:0 0 18px rgba(56,225,255,.25);transform:translateY(-2px)}
+
+/* ===== TERMINAL ===== */
+.term{
+  margin-top:48px;border:1px solid var(--border);border-radius:12px;overflow:hidden;
+  background:var(--bg2);box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(0,255,156,.06);
+}
+.term-bar{display:flex;align-items:center;gap:8px;background:#0c1420;padding:10px 14px;border-bottom:1px solid var(--border)}
+.dot{width:11px;height:11px;border-radius:50%}
+.dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+.term-bar span{margin-left:auto;color:var(--dim);font-size:.75rem}
+.term-body{padding:18px 16px 22px;font-size:clamp(.78rem,2.4vw,.92rem);min-height:220px}
+.term-body .ln{margin-bottom:6px;white-space:pre-wrap;word-break:break-word}
+.term-body .c{color:var(--dim)}
+.term-body .g{color:var(--neon)}
+.term-body .cy{color:var(--cyan)}
+.term-body .pu{color:var(--purple)}
+.term-body .wt{color:var(--txt)}
+
+/* ===== SECTIONS ===== */
+section{padding:64px 0}
+h2{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:800;margin-bottom:8px}
+h2 .hash{color:var(--purple)}
+.sub{color:var(--dim);font-size:.9rem;margin-bottom:34px}
+
+/* about */
+.about-box{
+  border:1px solid var(--border);border-left:3px solid var(--neon);
+  background:var(--panel);border-radius:0 12px 12px 0;
+  padding:22px 24px;font-size:.95rem;
+}
+.about-box b{color:var(--neon)}
+
+/* skills */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.card{
+  border:1px solid var(--border);border-radius:12px;padding:22px;background:var(--panel);
+  transition:transform .25s,border-color .25s,box-shadow .25s;position:relative;overflow:hidden;
+}
+.card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--neon),var(--cyan),var(--purple));
+  opacity:0;transition:opacity .25s;
+}
+.card:hover{transform:translateY(-4px);border-color:#26506b;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.card:hover::before{opacity:1}
+.card .ico{font-size:1.7rem;margin-bottom:10px;display:block}
+.card h3{font-size:1rem;color:var(--neon);margin-bottom:6px}
+.card p{font-size:.82rem;color:var(--dim)}
+.tags{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
+.tag{
+  font-size:.78rem;color:var(--cyan);border:1px solid var(--border);
+  border-radius:99px;padding:5px 13px;background:rgba(56,225,255,.04);
+}
+
+/* uptime / stats row */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:26px}
+.stat{border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;background:var(--bg2)}
+.stat .n{font-size:1.5rem;font-weight:800;color:var(--purple);text-shadow:0 0 14px rgba(185,107,255,.4)}
+.stat .l{font-size:.75rem;color:var(--dim)}
+
+/* contact */
+.contact-box{
+  border:1px solid var(--border);border-radius:14px;padding:34px 26px;text-align:center;
+  background:linear-gradient(180deg,var(--panel),var(--bg2));
+}
+.contact-box p{color:var(--dim);font-size:.9rem;margin:10px 0 26px}
+.socials{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.social{
+  text-decoration:none;color:var(--txt);border:1px solid var(--border);border-radius:10px;
+  padding:11px 20px;font-size:.85rem;transition:all .2s;display:inline-flex;align-items:center;gap:8px;
+}
+.social:hover{border-color:var(--neon);color:var(--neon);box-shadow:0 0 18px rgba(0,255,156,.2);transform:translateY(-2px)}
+
+/* ===== matrix rain ===== */
+#matrix{position:fixed;inset:0;z-index:0;opacity:.10;pointer-events:none}
+/* ===== glitch RGB ===== */
+@keyframes glitch{
+  0%,90%,100%{transform:none}
+  91%{transform:translate(-3px,1px) skewX(-5deg);filter:hue-rotate(60deg)}
+  93%{transform:translate(3px,-1px) skewX(4deg)}
+  95%{transform:translate(-1px,2px) skewX(-3deg);filter:hue-rotate(-60deg)}
+  97%{transform:translate(2px,-2px)}
+}
+h1{animation:flicker 4s infinite, glitch 7s infinite}
+/* ===== reveal on scroll ===== */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+/* ===== card shine ===== */
+.card::after{
+  content:"";position:absolute;top:-60%;left:-80%;width:50%;height:220%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.09),transparent);
+  transform:rotate(15deg);transition:left .8s ease;pointer-events:none;
+}
+.card:hover::after{left:130%}
+/* ===== term scanline ===== */
+.term{position:relative}
+@keyframes scan{0%{top:-12%}100%{top:112%}}
+.term::after{
+  content:"";position:absolute;left:0;right:0;height:90px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(0,255,156,.07),transparent);
+  animation:scan 5s linear infinite;
+}
+footer{border-top:1px solid var(--border);padding:28px 0;text-align:center;color:var(--dim);font-size:.78rem}
+footer .g{color:var(--neon)}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+<canvas id="matrix"></canvas>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">shell<span class="p">@</span>verse<span class="p">:~$</span></div>
+    <div>
+      <a href="#about">about</a><a href="#skills">skills</a>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="prompt"><span class="u">root@shellverseid</span>:<span class="p">~$</span> whoami</div>
+    <h1>ShellVerseID</h1>
+    <p class="tagline">Bash/terminal enthusiast · <span class="hl">Python</span> · <span class="hl">Node.js</span><span class="cursor"></span></p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#skills">cat skills.txt</a>
+    </div>
+
+    <div class="term">
+      <div class="term-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span>shellverse@zsh — 80×24</span>
+      </div>
+      <div class="term-body" id="termbody"></div>
+    </div>
+  </div>
+</header>
+
+<section id="about">
+  <div class="wrap">
+    <h2><span class="hash">#</span> about.txt</h2>
+    <p class="sub">--human-readable</p>
+    <div class="about-box">
+      Halo! Gua <b>ShellVerseID</b> — anonymous yang lebih betah di <b>terminal</b> daripada di GUI. Ngoprek di shell, <b>Linux</b> di mesin, nulis script <b>Bash</b> buat otomatisasi, dan bangun sesuatu pakai <b>Python</b> sama <b>Node.js</b>. Buat gua, layar hitam + kursor kedip itu bukan scary — itu <b>menantang</b>.
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" data-count="24/7">0</div><div class="l">terminal always on</div></div>
+      <div class="stat"><div class="n" data-count="∞">0</div><div class="l">script diketik</div></div>
+      <div class="stat"><div class="n" data-count="4">0</div><div class="l">weapon of choice</div></div>
+      <div class="stat"><div class="n" data-count="0%">0</div><div class="l">kenalan sama GUI</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <h2><span class="hash">#</span> skills.sh</h2>
+    <p class="sub">chmod +x skills.sh && ./skills.sh --list</p>
+    <div class="grid">
+      <div class="card"><span class="ico">⌨️</span><h3>Bash / Terminal</h3></div>
+      <div class="card"><span class="ico">🐍</span><h3>Python</h3></div>
+      <div class="card"><span class="ico">🟢</span><h3>Node.js</h3></div>
+      <div class="card"><span class="ico">🐧</span><h3>Linux</h3></div>
+      <div class="card"><span class="ico">📱</span><h3>Termux</h3></div>
+      <div class="card"><span class="ico">🤖</span><h3>Bot & Automation</h3></div>
+    </div>
+    <div class="tags">
+      <span class="tag">bash</span><span class="tag">zsh</span><span class="tag">python</span>
+      <span class="tag">node.js</span><span class="tag">linux</span><span class="tag">termux</span>
+      <span class="tag">ssh</span><span class="tag">git</span><span class="tag">automation</span>
+      <span class="tag">neon themes</span><span class="tag">server</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="g">●</span> ShellVerseID — dibangun dengan <span class="g">vim energy</span> & kopi ☕ — © 2026
+  </div>
+</footer>
+
+<script>
+// ===== boot sequence + typing terminal =====
+const lines = [
+  {cls:"c", t:"[  OK  ] Mounted /dev/neon"},
+  {cls:"c", t:"[  OK  ] Started shellverse.target"},
+  {cls:"c", t:"[  OK  ] Reached term-glow.service"},
+  {cls:"c", t:"$ neofetch --shell-version"},
+  {cls:"g", t:"OS      : Termux aarch64 · Linux x86_64"},
+  {cls:"cy", t:"SHELL   : zsh + p10k (neon obviously)"},
+  {cls:"pu", t:"LANGS   : bash · python · node.js"},
+  {cls:"wt", t:"UPTIME  : sejak pertama ketik 'sudo rm -rf'"},
+  {cls:"c", t:"$ ls ~/projects"},
+  {cls:"wt", t:"bot-telegram/  auto-scripts/  shell-themes/  README.md"},
+  {cls:"c", t:"$ echo \"stay in the terminal, bro\""},
+  {cls:"g", t:"stay in the terminal, bro"},
+  {cls:"c", t:"$ █"}
+];
+const body = document.getElementById('termbody');
+(async function type(){
+  const sleep = ms => new Promise(r=>setTimeout(r,ms));
+  for(const ln of lines){
+    const el = document.createElement('div');
+    el.className = 'ln ' + ln.cls;
+    body.appendChild(el);
+    const speed = ln.cls === 'c' && ln.t.startsWith('[') ? 5 : 14;
+    for(let i=0;i<=ln.t.length;i++){
+      el.textContent = ln.t.slice(0,i);
+      await sleep(speed);
+    }
+    await sleep(ln.t.startsWith('[') ? 120 : 180);
+  }
+})();
+
+// ===== matrix rain =====
+const cv = document.getElementById('matrix');
+const cx = cv.getContext('2d');
+const fs = 14;
+let cols, drops;
+const glyphs = "01ｱｲｳｴｵｶｷｸ<>{}[]#$%&*+=/\\|;:ΣΩλ";
+function resize(){
+  cv.width = innerWidth; cv.height = innerHeight;
+  cols = Math.floor(cv.width/fs);
+  drops = Array(cols).fill(0).map(()=>Math.random()*-60);
+}
+resize();
+addEventListener('resize', resize);
+let last = 0;
+function tick(t){
+  requestAnimationFrame(tick);
+  if(t-last < 50) return; last = t;
+  if(document.hidden) return;
+  cx.fillStyle = 'rgba(10,14,20,.18)';
+  cx.fillRect(0,0,cv.width,cv.height);
+  cx.font = fs + 'px monospace';
+  for(let i=0;i<cols;i++){
+    const ch = glyphs[Math.floor(Math.random()*glyphs.length)];
+    cx.fillStyle = Math.random() < .07 ? '#b96bff' : 'rgba(0,255,156,.7)';
+    cx.fillText(ch, i*fs, drops[i]*fs);
+    if(drops[i]*fs > cv.height && Math.random() > .975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+requestAnimationFrame(tick);
+
+// ===== reveal on scroll + stats scramble =====
+function scramble(el, target){
+  const chars = '0123456789/∞%$#@';
+  const start = performance.now(), dur = 900;
+  (function frame(now){
+    const p = Math.min(1, (now-start)/dur);
+    if(p < 1){
+      let s = '';
+      for(let i=0;i<target.length;i++)
+        s += Math.random() < p*1.3 ? target[i] : chars[Math.floor(Math.random()*chars.length)];
+      el.textContent = s;
+      requestAnimationFrame(frame);
+    } else el.textContent = target;
+  })(start);
+}
+const io = new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(!e.isIntersecting) return;
+    e.target.classList.add('in');
+    io.unobserve(e.target);
+    e.target.querySelectorAll('.stat .n').forEach(el=>{
+      if(!el.dataset.done){ el.dataset.done = 1; scramble(el, el.dataset.count); }
+    });
+  });
+},{threshold:.15});
+document.querySelectorAll('.about-box, .stat, .term, .card').forEach(el=>{
+  el.classList.add('reveal');
+  io.observe(el);
+});
+</script>
+</body>
+</html>
